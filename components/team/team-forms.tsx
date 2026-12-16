@@ -12,9 +12,9 @@ export function PinForm({ id, hasPin }: { id: string; hasPin: boolean }) {
     <KeepForm action={action} className="space-y-1">
       <input type="hidden" name="employeeId" value={id} />
       <div className="flex gap-1.5">
-        <input className="inp w-28 tracking-widest" name="pin" value={pin} onChange={(e) => setPinValue(e.target.value.replace(/\D/g, '').slice(0, 6))} inputMode="numeric" placeholder={hasPin ? 'new PIN' : '6 digits'} aria-label="PIN" />
-        <button type="button" className="btn-ghost px-2 text-xs" onClick={() => setPinValue(String(Math.floor(100000 + Math.random() * 900000)))}>Make one</button>
-        <Submit className="btn-primary px-2 text-xs" pendingText="…">{hasPin ? 'Reset' : 'Set'}</Submit>
+        <input className="inp w-28 font-mono tracking-widest" name="pin" value={pin} onChange={(e) => setPinValue(e.target.value.replace(/\D/g, '').slice(0, 6))} inputMode="numeric" placeholder={hasPin ? 'new PIN' : '6 digits'} aria-label="PIN" />
+        <button type="button" className="btn-ghost px-2.5 text-xs" onClick={() => setPinValue(String(Math.floor(100000 + Math.random() * 900000)))}>Make one</button>
+        <Submit className="btn-primary px-2.5 text-xs" pendingText="…">{hasPin ? 'Reset' : 'Set'}</Submit>
       </div>
       {state?.ok && pin ? <p className="text-xs text-emerald-700">Saved. Send them PIN <b>{pin}</b>.</p> : <Notice state={state} />}
     </KeepForm>

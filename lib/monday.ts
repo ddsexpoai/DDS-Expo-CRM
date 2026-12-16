@@ -10,7 +10,7 @@ export class MondayError extends Error {
   }
 }
 
-export const isMock = () => process.env.MOCK_DATA === '1';
+export const isMock = () => process.env.MOCK_DATA === '1' || !process.env.MONDAY_API_TOKEN;
 
 function token(): string {
   const t = process.env.MONDAY_API_TOKEN;

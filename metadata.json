@@ -1,0 +1,6 @@
+{
+  "name": "DDS Expo CRM",
+  "description": "Projects, work and accounts for DDS Expo, connected to the DDS CRM in monday.com.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

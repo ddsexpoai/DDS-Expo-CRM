@@ -1,7 +1,7 @@
 import 'server-only';
 import crypto from 'crypto';
 import { SignJWT, jwtVerify } from 'jose';
-import { cookies } from 'next/headers';
+import { cookies, headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { getCore } from './data';
 import { isMock } from './monday';
@@ -29,6 +29,17 @@ export function safeEqual(a: string, b: string): boolean {
   return x.length === y.length && crypto.timingSafeEqual(x, y);
 }
 
+async function cookieFlags() {
+  const h = await headers();
+  const isHttps = h.get('x-forwarded-proto') === 'https' || process.env.NODE_ENV === 'production';
+  return {
+    httpOnly: true,
+    secure: isHttps,
+    sameSite: (isHttps ? 'none' : 'lax') as 'none' | 'lax',
+    path: '/',
+  };
+}
+
 export async function startSession(s: Session) {
   const jwt = await new SignJWT(s as Record<string, unknown>)
     .setProtectedHeader({ alg: 'HS256' })
@@ -36,16 +47,16 @@ export async function startSession(s: Session) {
     .setExpirationTime('30d')
     .sign(key());
   (await cookies()).set(COOKIE, jwt, {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === 'production',
-    sameSite: 'lax',
-    path: '/',
+    ...(await cookieFlags()),
     maxAge: 30 * 86400,
   });
 }
 
 export async function endSession() {
-  (await cookies()).delete(COOKIE);
+  (await cookies()).set(COOKIE, '', {
+    ...(await cookieFlags()),
+    maxAge: 0,
+  });
 }
 
 export async function getSession(): Promise<Session | null> {
