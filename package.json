@@ -1,13 +1,18 @@
+
 {
   "name": "dds-crm-app",
   "version": "1.0.0",
   "private": true,
+  "description": "DDS Expo CRM Desktop Application",
+  "main": "desktop/main.cjs",
   "scripts": {
     "dev": "next dev -p 3000 -H 0.0.0.0",
     "build": "next build",
     "start": "next start -p 3000 -H 0.0.0.0",
     "lint": "tsc --noEmit",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "desktop:dev": "electron .",
+    "desktop:build": "electron-builder --win nsis --publish never"
   },
   "dependencies": {
     "fuse.js": "^7.1.0",
@@ -24,6 +29,34 @@
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",
     "tailwindcss": "^4.1.0",
-    "typescript": "^5.6.0"
+    "typescript": "^5.6.0",
+    "electron": "^40.0.0",
+    "electron-builder": "^26.0.12"
+  },
+  "build": {
+    "appId": "com.ddsexpoai.crm",
+    "productName": "DDS Expo CRM",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "desktop/**/*",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": ["x64"]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "DDS Expo CRM"
+    }
   }
 }
