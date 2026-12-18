@@ -44,12 +44,12 @@ export function mockSnapshot(): Snapshot {
   ];
   const employees: Employee[] = empNames.map(([name, groupId, type], i) => ({
     id: String(9000 + i), name, eid: `DDS-E-${String(i + 1).padStart(3, '0')}`, groupId, type, status: 'Active',
-    payModel: i < 6 ? 'Monthly salary' : 'Per task', dailyLimit: [8, 6, 6, 5, 6, 5, 4, 4, 3, 3][i], phone: '', email: '', pinHash: '',
+    payModel: i < 6 ? 'Monthly salary' : 'Per task', dailyLimit: [8, 6, 6, 5, 6, 5, 4, 4, 3, 3][i], phone: '', email: '', pinHash: '', rate: '',
   }));
 
   const products: Product[] = CATEGORIES.map((c) => ({
     id: c.productId, name: c.name, code: c.code, price: '', billing: '', status: 'Active',
-    deliverables: (LISTS[c.code] || []).map(([name, workType, day], i) => ({ name, workType, day, code: workType === 'Payment' ? 'PAY' : `T${String(i).padStart(2, '0')}` })),
+    deliverables: (LISTS[c.code] || []).map(([name, workType, day], i) => ({ id: `${c.productId}${i}`, name, workType, day, code: workType === 'Payment' ? 'PAY' : `T${String(i).padStart(2, '0')}` })),
   }));
 
   const bizNames = [
@@ -61,7 +61,7 @@ export function mockSnapshot(): Snapshot {
   const clients: Client[] = bizNames.map((name, i) => ({
     id: String(5000 + i), name, cid: `DDS-C-${String(i + 1).padStart(3, '0')}`, contact: pick(['Ravi', 'Sravani', 'Kumar', 'Lakshmi', 'Anil']),
     phone: `+91 98${String(48000000 + i * 1371).slice(0, 8)}`, email: '', businessType: pick(['Retail', 'Clinic', 'Food', 'Education', 'Services']),
-    city: pick(cities), status: 'Active', since: addDays(today, -200 + i * 7), groupId: 'topics', projectIds: [], createdAt: addDays(today, -200 + i * 7),
+    city: pick(cities), status: 'Active', since: addDays(today, -200 + i * 7), groupId: 'topics', projectIds: [], createdAt: addDays(today, -200 + i * 7), priority: i % 4 === 0 ? 'Premium' : 'Medium', notes: '',
   }));
 
   const projects: Project[] = [];
@@ -86,14 +86,14 @@ export function mockSnapshot(): Snapshot {
       else if (due <= today) st = pick(['Approved', 'Submitted', 'In progress', 'Not started']);
       return {
         id: `${id}${String(j).padStart(2, '0')}`, projectId: id, name: t.name, taskId: `${pid}-${t.code}`, status: st, workType: t.workType,
-        assigneeIds: t.workType === 'Payment' ? [] : [employees[1 + Math.floor(r() * 9)].id], due, dayNo: t.day, submittedIds: [], posted: '',
+        assigneeIds: t.workType === 'Payment' ? [] : [employees[1 + Math.floor(r() * 9)].id], due, dayNo: t.day, submittedIds: [], posted: '', notes: '',
       };
     });
     const deadline = deliverables.reduce((m, d) => (d.due > m ? d.due : m), start);
     const p: Project = {
       id, name: `${clients[ci].name} · ${cat.name}`, groupId: cat.group, category: cat.name, productId: cat.productId, pid, clientIds: [clients[ci].id],
       status, start, deadline, renewal: code === 'WEB' ? addDays(start, 365) : '', payStatus: pick(['Paid', 'Pending', 'Partly paid']),
-      teamIds: [...new Set(deliverables.flatMap((d) => d.assigneeIds))], scope: '', liveLink: '', projectType: code === 'CUST' ? 'E-commerce website' : '',
+      teamIds: [...new Set(deliverables.flatMap((d) => d.assigneeIds))], scope: '', liveLink: '', vault: '', projectType: code === 'CUST' ? 'E-commerce website' : '',
       migrated: false, createdAt: start, deliverables,
     };
     projects.push(p);
@@ -144,7 +144,7 @@ export function mockSnapshot(): Snapshot {
     id: String(4000 + i), name: pick(['Ramesh', 'Swathi', 'Naveen', 'Divya', 'Suresh', 'Padma']) + ' ' + (i + 1), groupId: '',
     clientIds: [clients[pick([0, 1, 5])].id], projectIds: [], phone: '', city: pick(cities), source: pick(['Facebook lead form', 'WhatsApp', 'Instagram']),
     date: addDays(today, -Math.floor(r() * 20)), status: pick(['New', 'Contacted', 'Interested', 'Follow-up', 'Converted', 'No response']),
-    followUp: r() < 0.4 ? addDays(today, -Math.floor(r() * 3)) : '',
+    followUp: r() < 0.4 ? addDays(today, -Math.floor(r() * 3)) : '', email: '', handledBy: 'DDS team', requirement: 'Wants a quote for gold chains', notes: '',
   }));
 
   const ai: AiModule[] = [
@@ -169,6 +169,14 @@ export function mockSnapshot(): Snapshot {
   const groups = [{ id: 'group_mm9zkyqe', title: 'Submissions inbox (from employee form)' }, ...employees.map((e, i) => ({ id: `g${i}`, title: e.name === 'Sankar' ? 'Shankar' : e.name }))];
   for (const row of rows) row.groupId = groups.find((g) => g.title === row.empName)?.id || 'g6';
 
-  cache = { projects, core: { clients, employees, products }, extra: { payments, leads, ai }, work: { rows, groups } };
-  return cache;
+  const reminders = [
+    { id: '2000', name: 'Call AVS Vastra about next month’s ads', due: today, time: '11:00', status: 'Open', priority: 'High', projectIds: [projects[1].id], clientIds: [clients[0].id], notes: '' },
+    { id: '2001', name: 'Renew hosting for Coastal Realty', due: addDays(today, -2), time: '', status: 'Open', priority: 'Medium', projectIds: [], clientIds: [clients[7].id], notes: '' },
+    { id: '2002', name: 'Send December invoices', due: addDays(today, 1), time: '', status: 'Open', priority: 'Medium', projectIds: [], clientIds: [], notes: '' },
+  ];
+  const leadGroups = [{ id: 'topics', title: 'Unassigned leads (client not set)' }, { id: 'lg1', title: 'AVS Vastra · leads' }];
+  for (const l of leads) l.groupId = 'lg1';
+  const snap: Snapshot = { projects, core: { clients, employees, products }, extra: { payments, leads, ai, reminders, leadGroups }, work: { rows, groups } };
+  cache = snap;
+  return snap;
 }

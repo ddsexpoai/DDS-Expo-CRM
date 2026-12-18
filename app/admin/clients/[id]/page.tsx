@@ -1,7 +1,10 @@
 import { CheckCircle2, ExternalLink, Plus } from 'lucide-react';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { ArchiveButton, ItemEditor, MoveGroup } from '@/components/crm/editor';
 import { Badge, Card, Empty, PageTitle, Progress, Stat } from '@/components/ui';
+import { FIELDS } from '@/lib/fields';
+import { getRecord, relOptions } from '@/lib/records';
 import { ACCOUNT_URL, B } from '@/lib/config';
 import { getSnapshot } from '@/lib/data';
 import { indexes, isReceived, progressOf } from '@/lib/metrics';
@@ -58,6 +61,16 @@ export default async function ClientPage({ params, searchParams }: { params: Pro
           <Stat label="Client since" value={fmtDate(c.since || c.createdAt)} />
         </div>
       </div>
+      <details className="card p-5">
+        <summary className="cursor-pointer text-sm font-semibold">Edit client details</summary>
+        <div className="mt-3 space-y-4">
+          <ItemEditor board="clients" itemId={c.id} fields={FIELDS.clients} values={getRecord('clients', c.id, snap)!.values} options={relOptions(snap)} />
+          <div className="flex flex-wrap items-end justify-between gap-4 border-t border-[#edf3fc] pt-4">
+            <MoveGroup board="clients" itemId={c.id} groups={getRecord('clients', c.id, snap)!.groups!} current={c.groupId} />
+            <ArchiveButton board="clients" itemId={c.id} what={`client “${c.name}”`} after="/admin/clients" />
+          </div>
+        </div>
+      </details>
 
       <Card title="Projects (client history)" pad={false}>
         <div className="overflow-x-auto">
@@ -103,9 +116,9 @@ export default async function ClientPage({ params, searchParams }: { params: Pro
                 .sort((a, b) => b.date.localeCompare(a.date))
                 .map((x) => (
                   <li key={x.id} className="flex items-center justify-between py-2.5 first:pt-0 last:pb-0">
-                    <span className="text-[#4b648f]">
+                    <a className="text-[#4b648f] hover:text-brand-700" href={`/admin/item/payments/${x.id}`}>
                       <span className="font-mono text-xs">{fmtDate(x.date)}</span> · <span className="font-mono text-xs">{x.pid}</span> · {x.type}
-                    </span>
+                    </a>
                     <span className="font-mono font-semibold tabular-nums text-[#0b1f44]">{inr(x.amount)}</span>
                   </li>
                 ))}
@@ -122,7 +135,7 @@ export default async function ClientPage({ params, searchParams }: { params: Pro
                 .map((l) => (
                   <li key={l.id} className="flex items-center justify-between gap-2 py-2.5 first:pt-0 last:pb-0">
                     <span className="truncate font-medium text-[#152647]">
-                      {l.name}
+                      <a className="hover:text-brand-700" href={`/admin/item/leads/${l.id}`}>{l.name}</a>
                       <span className="ml-2 text-xs font-normal text-[#5d77a3]">
                         {fmtDate(l.date)} · {l.source}
                       </span>

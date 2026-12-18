@@ -1,4 +1,6 @@
+import Link from 'next/link';
 import { ModuleEditor, NewModule, NewTask, TaskRow } from '@/components/ai/ai-forms';
+import { ArchiveButton } from '@/components/crm/editor';
 import { Badge, Card, Empty, PageTitle, People, Progress, Stat } from '@/components/ui';
 import { AI_GROUPS } from '@/lib/config';
 import { getSnapshot } from '@/lib/data';
@@ -91,6 +93,7 @@ export default async function AiPage() {
                       <div className="mt-4">
                         <ModuleEditor id={m.id} stage={m.stage} priority={m.priority} target={m.target} amount={m.amount} />
                       </div>
+                      <div className="mt-3 flex items-center gap-3"><Link className="text-xs link" href={`/admin/item/ai/${m.id}`}>Edit all fields</Link><ArchiveButton board="ai" itemId={m.id} what={`module “${m.name}”`} /></div>
                       <div className="mt-4 divide-y divide-[#eef4fc] border-t border-[#e6effd]">
                         {m.tasks.map((t) => (
                           <TaskRow

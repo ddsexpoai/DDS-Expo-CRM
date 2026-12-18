@@ -21,3 +21,6 @@ yarn-debug.log*
 coverage/
 .DS_Store
 *.log
+
+# TypeScript build cache
+*.tsbuildinfo

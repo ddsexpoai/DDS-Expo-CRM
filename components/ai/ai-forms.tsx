@@ -139,7 +139,7 @@ export function TaskRow({
     <KeepForm action={action} className="grid grid-cols-1 items-center gap-2 py-2.5 sm:grid-cols-[minmax(0,1fr)_140px_90px_120px_120px_auto]">
       <input type="hidden" name="taskId" value={t.id} />
       <div className="min-w-0">
-        <div className="truncate text-sm font-medium text-[#0f2557]">{t.name}</div>
+        <a className="block truncate text-sm font-medium text-[#0f2557] hover:text-brand-700" href={`/admin/item/aiTasks/${t.id}`}>{t.name}</a>
         <div className="font-mono text-xs text-[#5d77a3]">
           {t.taskId}
           {t.due ? ` · due ${t.due}` : ''}

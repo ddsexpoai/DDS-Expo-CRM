@@ -42,6 +42,55 @@ The app has no database of its own. It reads the monday boards, and writes every
 - **Monday's daily limit:** the Basic plan allows 1,000 API calls a day, reset at 5:30 am IST. That limit is shared with the Claude sync. A busy day in the app uses about 600. If the limit is reached, the app says so and keeps the form filled.
 - **Files:** work files up to 4 MB upload into the Work Log. Bigger videos go in as a Google Drive or YouTube link.
 
+## Managing the CRM from the app
+
+The admin menu follows the boards in Monday, so you can find things in the same place:
+
+| Menu | What it covers |
+| --- | --- |
+| 1. Catalog | Each product's price and standard deliverables |
+| 2. Clients | Client details, group, client history |
+| 3. Projects | Projects with progress, and their deliverables |
+| 4. Work Log | Every submission, grouped by person |
+| 5. Employees | Team details, sign-in PINs, daily limits |
+| 6. Ad Leads | Leads from client ads, by client |
+| 7. Payments & Accounts | Money in, payouts and expenses |
+| 8. AI Works | DDS Expo's own AI modules and tasks |
+
+- **Editing:** any item can be edited in full with **Edit all fields**. That page covers every column, moving between groups, and archiving. Archived items stay in Monday's archive for 30 days, so they can be restored.
+- **Bulk changes:** tick rows on the Work Log, Ad Leads and Data check pages to change many at once.
+- **Verify work:** pictures and videos show on the page. You must enter a price before approving; enter 0 if there is no extra pay.
+- **Data check:** lists what looks wrong or unfinished, with quick fixes. That includes:
+  - running projects past their deadline
+  - old submissions never reviewed
+  - deliverables with no due date or no one assigned
+  - possible duplicate clients
+  - team members without a PIN
+- **Reminders:** your own reminders are stored in 9. DDS Reminders in Monday. The Reminders page and the dashboard also show every dated item in the CRM:
+  - deliverables and project deadlines
+  - renewals
+  - lead follow-ups
+  - AI work
+
+## Daily reminder email
+
+Every morning at about 8:30 am IST, `vercel.json` makes Vercel call `/api/cron/reminders`. That sends `ADMIN_EMAIL` a list of what is overdue, due today, due tomorrow and due later this week.
+
+To switch it on:
+
+1. Create a free account at resend.com with the admin email address. Go to API Keys → Create, and copy the key.
+2. In Vercel → Settings → Environment Variables, add these three:
+   - `ADMIN_EMAIL`: the admin email address
+   - `RESEND_API_KEY`: the key you just copied
+   - `CRON_SECRET`: any long random text
+3. Redeploy, then open **Settings** in the app and press **Send today's reminder email now** to test it.
+
+## Live updates from Monday
+
+Open **Settings** in the deployed app and press **Connect live updates**. Monday will then tell the app about every change on the CRM boards, and the app refreshes that board straight away. These updates don't use the daily API limit; connecting them once costs about 50 calls.
+
+Until live updates are connected, changes made in Monday show within 10 minutes, or straight away when you press **Refresh from Monday**.
+
 ## Try it with sample data
 
 ```

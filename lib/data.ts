@@ -5,7 +5,7 @@ import { CVF, isMock, readBoards } from './monday';
 import { mockSnapshot } from './mock';
 import { hhmm } from './util';
 import type {
-  AiModule, AiTask, Client, Core, Deliverable, Employee, Extra, Lead, Payment, Product, Project, Snapshot, WorkLog, WorkRow,
+  AiModule, AiTask, Client, Core, Deliverable, Employee, Extra, Lead, Payment, Product, Project, Reminder, Snapshot, WorkLog, WorkRow,
 } from './types';
 
 // How long everyone shares one copy of the data before monday is asked again.
@@ -53,6 +53,7 @@ function shapeProject(it: any): Project {
       dayNo: num(sm, C.sub.day),
       submittedIds: rel(sm, C.sub.submitted),
       posted: t(sm, C.sub.posted),
+      notes: t(sm, C.sub.notes),
     };
   });
   return {
@@ -71,6 +72,7 @@ function shapeProject(it: any): Project {
     teamIds: rel(m, C.projects.team),
     scope: t(m, C.projects.scope),
     liveLink: url(m, C.projects.live),
+    vault: url(m, C.projects.vault),
     projectType: t(m, C.projects.projectType),
     migrated: !!t(m, C.projects.original) || !!m[C.projects.original]?.url,
     createdAt: (it.created_at || '').slice(0, 10),
@@ -103,6 +105,7 @@ async function loadCore(): Promise<Core> {
       email: t(m, C.clients.email), businessType: t(m, C.clients.businessType), city: t(m, C.clients.city),
       status: t(m, C.clients.status), since: day(m, C.clients.since), groupId: it.group?.id || '',
       projectIds: rel(m, C.clients.projects), createdAt: (it.created_at || '').slice(0, 10),
+      priority: t(m, C.clients.priority), notes: t(m, C.clients.notes),
     };
   });
   const employees: Employee[] = d.e.map((it: any) => {
@@ -111,7 +114,7 @@ async function loadCore(): Promise<Core> {
       id: String(it.id), name: dec(it.name), eid: t(m, C.emp.eid), groupId: it.group?.id || '',
       type: t(m, C.emp.type) || EMPLOYEE_GROUPS[it.group?.id] || '', status: t(m, C.emp.status),
       payModel: t(m, C.emp.payModel), dailyLimit: num(m, C.emp.limit), phone: t(m, C.emp.phone), email: t(m, C.emp.email),
-      pinHash: t(m, C.emp.pin),
+      pinHash: t(m, C.emp.pin), rate: t(m, C.emp.rate),
     };
   });
   const products: Product[] = d.k.map((it: any) => {
@@ -122,7 +125,7 @@ async function loadCore(): Promise<Core> {
       deliverables: (it.subitems || [])
         .map((s: any) => {
           const sm = map(s.column_values);
-          return { name: dec(s.name), code: t(sm, C.catalogSub.code), day: num(sm, C.catalogSub.day) ?? 0, workType: t(sm, C.catalogSub.workType) };
+          return { id: String(s.id), name: dec(s.name), code: t(sm, C.catalogSub.code), day: num(sm, C.catalogSub.day) ?? 0, workType: t(sm, C.catalogSub.workType) };
         })
         .filter((x: any) => x.code)
         .sort((a: any, b: any) => a.day - b.day || a.code.localeCompare(b.code)),
@@ -142,7 +145,18 @@ async function loadExtra(): Promise<Extra> {
       board: B.ai,
       fields: `id name group { id } column_values(ids: ${ids(C.ai)}) { ${CVF} } subitems { id name column_values(ids: ${ids(C.aiSub)}) { ${CVF} } }`,
     },
-  ]);
+    { key: 'r', board: B.reminders, fields: `id name column_values(ids: ${ids(C.reminders)}) { ${CVF} }` },
+  ], `lg: boards(ids: [${B.leads}]) { groups { id title } }`);
+  const reminders: Reminder[] = d.r.map((it: any) => {
+    const m = map(it.column_values);
+    return {
+      id: String(it.id), name: dec(it.name), due: day(m, C.reminders.due),
+      time: hhmm(m[C.reminders.time]?.hour, m[C.reminders.time]?.minute), status: t(m, C.reminders.status) || 'Open',
+      priority: t(m, C.reminders.priority), projectIds: rel(m, C.reminders.project), clientIds: rel(m, C.reminders.client),
+      notes: t(m, C.reminders.notes),
+    };
+  });
+  const leadGroups = ((d.__raw[0].lg?.[0]?.groups || []) as { id: string; title: string }[]).map((x) => ({ id: x.id, title: dec(x.title) }));
   const payments: Payment[] = d.p.map((it: any) => {
     const m = map(it.column_values);
     return {
@@ -158,7 +172,8 @@ async function loadExtra(): Promise<Extra> {
       id: String(it.id), name: dec(it.name), groupId: it.group?.id || '', clientIds: rel(m, C.leads.client),
       projectIds: rel(m, C.leads.project), phone: t(m, C.leads.phone), city: t(m, C.leads.city), source: t(m, C.leads.source),
       date: day(m, C.leads.date) || (it.created_at || '').slice(0, 10), status: t(m, C.leads.status) || 'New',
-      followUp: day(m, C.leads.followUp),
+      followUp: day(m, C.leads.followUp), email: t(m, C.leads.email), handledBy: t(m, C.leads.handledBy),
+      requirement: t(m, C.leads.requirement), notes: t(m, C.leads.notes),
     };
   });
   const ai: AiModule[] = d.a.map((it: any) => {
@@ -178,7 +193,7 @@ async function loadExtra(): Promise<Extra> {
       link: url(m, C.ai.link), notes: t(m, C.ai.notes), tasks,
     };
   });
-  return { payments, leads, ai };
+  return { payments, leads, ai, reminders, leadGroups };
 }
 
 // ---------- work log
@@ -211,6 +226,12 @@ export const getProjects = unstable_cache(loadProjects, ['projects-v1'], { reval
 export const getCore = unstable_cache(loadCore, ['core-v1'], { revalidate: REVALIDATE, tags: ['core'] });
 export const getExtra = unstable_cache(loadExtra, ['extra-v1'], { revalidate: REVALIDATE, tags: ['extra'] });
 export const getWork = unstable_cache(loadWork, ['work-v1'], { revalidate: REVALIDATE, tags: ['work'] });
+
+/** Straight from monday, skipping the shared copy (used by the daily reminder email). */
+export async function getFreshSnapshot(): Promise<Snapshot> {
+  const [projects, core, extra, work] = await Promise.all([loadProjects(), loadCore(), loadExtra(), loadWork()]);
+  return { projects, core, extra, work };
+}
 
 export async function getSnapshot(): Promise<Snapshot> {
   const [projects, core, extra, work] = await Promise.all([getProjects(), getCore(), getExtra(), getWork()]);

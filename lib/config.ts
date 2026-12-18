@@ -14,6 +14,8 @@ export const B = {
   payments: 5032925100,
   ai: 5032934991,
   aiSub: 5032935005,
+  catalogSub: 5032929413,
+  reminders: 5032981248,
 } as const;
 
 export const C = {
@@ -48,10 +50,12 @@ export const C = {
   emp: {
     eid: 'text_mm9z23ad', phone: 'phone_mm9zexkc', email: 'email_mm9z71je', payModel: 'color_mm9zzr4t',
     status: 'color_mm9z40p4', type: 'color_mm9z1j4f', limit: 'numeric_mm9z8k32', pin: 'text_mma2emkk',
+    rate: 'long_text_mm9zpwd1',
   },
   leads: {
     client: 'board_relation_mm9zbb7m', project: 'board_relation_mm9zmkc3', phone: 'phone_mm9zqtwr', city: 'text_mm9z89yp',
     source: 'color_mm9zddx6', date: 'date_mm9z44d3', status: 'color_mm9zrwvb', followUp: 'date_mm9z7xs0',
+    email: 'text_mm9z56km', handledBy: 'color_mm9zqxsc', requirement: 'long_text_mm9zrzxq', notes: 'text_mm9z22db',
   },
   pay: {
     pid: 'text_mm9zpck6', date: 'date_mm9z2jfd', amount: 'numeric_mm9z9h13', type: 'color_mm9zstm9', mode: 'color_mm9zeazh',
@@ -67,6 +71,10 @@ export const C = {
   aiSub: {
     taskId: 'text_mma0tkp4', assignee: 'board_relation_mma06jxj', status: 'color_mma05ran', due: 'date_mma0ay8s',
     amount: 'numeric_mma0syw2', payment: 'color_mma03960', submitted: 'board_relation_mma0798m', notes: 'text_mma027v0',
+  },
+  reminders: {
+    due: 'date_mma3bc5m', time: 'hour_mma3nfd5', status: 'color_mma5962r', priority: 'color_mma3hyf3',
+    project: 'board_relation_mma3ry4j', client: 'board_relation_mma3hana', notes: 'long_text_mma3z2qe',
   },
 } as const;
 
@@ -92,6 +100,8 @@ export const EMPLOYEE_GROUPS: Record<string, string> = {
   group_mm9z3qc5: 'Former / to confirm',
 };
 export const WORKLOG_INBOX = 'group_mm9zkyqe';
+export const REMINDER_GROUP = 'topics';
+export const LEADS_UNASSIGNED = 'topics';
 
 export const AI_GROUPS = [
   { group: 'group_mma0ndag', name: 'AI content & creatives' },
@@ -122,6 +132,21 @@ export const L = {
   payType: ['Client payment in', 'Employee payout', 'Ad spend', 'Hosting / domain', 'Software / tools', 'Other expense', 'Refund'],
   payMode: ['UPI', 'Bank transfer', 'Cash', 'Card', 'Cheque'],
   employeeType: ['In-house', 'Remote', 'Intern', 'Freelancer'],
+  employeeStatus: ['Active', 'Inactive'],
+  payModel: ['Monthly salary', 'Per task', 'Salary + per task'],
+  clientStatus: ['Active', 'On hold', 'Past client'],
+  clientPriority: ['Premium', 'Medium', 'Low', 'Not Active', 'Negative'],
+  leadStatus: ['New', 'Contacted', 'Interested', 'Follow-up', 'Converted', 'No response', 'Not interested', 'Junk / wrong number'],
+  leadSource: ['Facebook lead form', 'Instagram', 'WhatsApp', 'Phone call', 'Website form', 'Other'],
+  handledBy: ['DDS team', 'Client'],
+  billing: ['One-time', 'Monthly', 'Yearly', 'Per day (ads)', 'Per order', 'Free offer', 'Custom quote'],
+  productStatus: ['Active', 'Paused'],
+  reminderStatus: ['Open', 'Done', 'Snoozed'],
+  deliverableTypes: [
+    'Payment', 'Logo', 'Visiting card', 'Google Business page', 'Facebook page', 'Instagram page', 'YouTube channel',
+    'WhatsApp channel', 'Domain & hosting', 'Company email', 'Flyer', 'Reel', 'Posting', 'Intro video', 'Website',
+    'Website change', 'Landing page', 'Ad creative', 'Ad campaign', 'Campaign report', 'Client feedback', 'Other',
+  ],
 } as const;
 
 export const WEBSITE_TYPES = ['Website', 'Website change', 'Landing page'];

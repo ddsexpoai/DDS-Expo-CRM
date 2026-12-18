@@ -1,10 +1,12 @@
 import { ArrowRight, Plus } from 'lucide-react';
 import Link from 'next/link';
+import { RemindersPanel } from '@/components/dash/reminders-panel';
 import { RunningProjects, type RunningRow } from '@/components/dash/running-projects';
 import { Badge, Bars, Card, Empty, PageTitle, People, Progress, Stat } from '@/components/ui';
 import { CATEGORIES } from '@/lib/config';
 import { getSnapshot } from '@/lib/data';
 import { aiProgress, clientOf, dashboard, progressOf } from '@/lib/metrics';
+import { dueItems } from '@/lib/reminders';
 import { fmtDate, inr, monthName, pct } from '@/lib/util';
 
 export default async function Dashboard() {
@@ -107,6 +109,8 @@ export default async function Dashboard() {
       </div>
 
       {/* Main Split: Running Projects + Review & Accounts */}
+      <RemindersPanel r={dueItems(snap)} />
+
       <div className="grid gap-6 xl:grid-cols-3">
         <Card
           title="Running projects"

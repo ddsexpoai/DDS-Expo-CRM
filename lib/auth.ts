@@ -24,6 +24,11 @@ export function pinHash(employeeId: string, pin: string): string {
 }
 const pinVersion = (hash: string) => hash.slice(3, 15);
 
+/** Secret part of the live-update address given to Monday, so nobody else can trigger refreshes. */
+export function webhookKey(): string {
+  return crypto.createHmac('sha256', secret()).update('monday-webhook').digest('hex').slice(0, 32);
+}
+
 export function safeEqual(a: string, b: string): boolean {
   const x = Buffer.from(a), y = Buffer.from(b);
   return x.length === y.length && crypto.timingSafeEqual(x, y);

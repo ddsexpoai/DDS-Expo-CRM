@@ -48,8 +48,8 @@ export default async function AccountsPage({ searchParams }: { searchParams: Pro
                 <tbody>
                   {recent.map((p) => (
                     <tr key={p.id}>
-                      <td className="whitespace-nowrap font-mono text-xs text-[#54709e]">{fmtDate(p.date)}</td>
-                      <td className="font-mono text-xs text-[#647da8]">{p.pid}</td>
+                      <td className="whitespace-nowrap font-mono text-xs text-[#54709e]"><a className="hover:text-brand-700" href={`/admin/item/payments/${p.id}`}>{fmtDate(p.date)}</a></td>
+                      <td className="font-mono text-xs text-[#647da8]"><a className="link" href={`/admin/item/payments/${p.id}`}>{p.pid || 'edit'}</a></td>
                       <td className="max-w-[200px] truncate font-medium text-[#0f2557]">{name(p)}</td>
                       <td>
                         <Badge tone={isPayout(p) || isExpense(p) ? 'slate' : 'green'}>{p.type || '–'}</Badge>

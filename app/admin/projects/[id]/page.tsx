@@ -1,9 +1,13 @@
 import { CheckCircle2, ExternalLink } from 'lucide-react';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { DeliverableRow, ProjectEditor } from '@/components/projects/project-editors';
+import { AddForm, ArchiveButton, ItemEditor } from '@/components/crm/editor';
+import { CategoryForm, DeliverableRow } from '@/components/projects/project-editors';
+import { addDeliverable, changeCategory } from '@/lib/crud';
+import { FIELDS } from '@/lib/fields';
+import { getRecord, relOptions } from '@/lib/records';
 import { Badge, Card, Empty, PageTitle, People, Progress } from '@/components/ui';
-import { ACCOUNT_URL, B } from '@/lib/config';
+import { ACCOUNT_URL, B, CATEGORIES } from '@/lib/config';
 import { getSnapshot } from '@/lib/data';
 import { activeEmployees, clientOf, indexes, progressOf } from '@/lib/metrics';
 import { fmtDate, inr, todayIST } from '@/lib/util';
@@ -91,7 +95,11 @@ export default async function ProjectPage({ params, searchParams }: { params: Pr
           </div>
         </Card>
         <Card title="Project details" className="lg:col-span-2">
-          <ProjectEditor p={{ id: p.id, status: p.status, payStatus: p.payStatus, start: p.start, deadline: p.deadline, renewal: p.renewal, liveLink: p.liveLink, scope: p.scope }} />
+          <ItemEditor board="projects" itemId={p.id} fields={FIELDS.projects} values={getRecord('projects', p.id, snap)!.values} options={relOptions(snap)} />
+          <div className="mt-4 flex flex-wrap items-end justify-between gap-4 border-t border-[#edf3fc] pt-4">
+            <CategoryForm projectId={p.id} current={p.productId} categories={CATEGORIES.map((c) => ({ productId: c.productId, name: c.name }))} action={changeCategory.bind(null, p.id)} />
+            <ArchiveButton board="projects" itemId={p.id} what={`project “${p.name}” and its deliverables`} after="/admin/projects" />
+          </div>
         </Card>
       </div>
 
@@ -105,6 +113,7 @@ export default async function ProjectPage({ params, searchParams }: { params: Pr
                 <th className="w-36">Due</th>
                 <th className="w-36">Status</th>
                 <th className="w-16" />
+                <th className="w-24" />
               </tr>
             </thead>
             <tbody>
@@ -129,6 +138,12 @@ export default async function ProjectPage({ params, searchParams }: { params: Pr
           </table>
           {!p.deliverables.length && <Empty>No deliverables on this project.</Empty>}
         </div>
+        <details className="border-t border-[#edf3fc] p-4">
+          <summary className="cursor-pointer text-sm font-medium text-[#35507c]">+ Add a deliverable</summary>
+          <div className="mt-3">
+            <AddForm action={addDeliverable.bind(null, p.id)} fields={FIELDS.deliverables.filter((f) => ['name', 'workType', 'assignee', 'due', 'notes'].includes(f.key))} options={relOptions(snap)} cols={4} label="Add deliverable" />
+          </div>
+        </details>
       </Card>
 
       <div className="grid gap-6 lg:grid-cols-2">
@@ -148,13 +163,7 @@ export default async function ProjectPage({ params, searchParams }: { params: Pr
                   <tr key={r.id}>
                     <td className="whitespace-nowrap font-mono text-xs text-[#54709e]">{fmtDate(r.workDate)}</td>
                     <td className="max-w-[220px] truncate">
-                      {r.link ? (
-                        <a className="link" href={r.link} target="_blank" rel="noreferrer">
-                          {r.name}
-                        </a>
-                      ) : (
-                        r.name
-                      )}
+                      <Link className="hover:text-brand-700" href={`/admin/item/worklog/${r.id}`}>{r.name}</Link>
                     </td>
                     <td className="whitespace-nowrap text-xs text-[#4b648f]">{r.employeeIds.map(name).join(', ') || r.empName}</td>
                     <td><Badge>{r.status || '–'}</Badge></td>

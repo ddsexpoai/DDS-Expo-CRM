@@ -423,6 +423,8 @@ export async function reviewWork(_prev: ActionResult | null, f: FormData): Promi
     if (isMock()) return SAMPLE;
     const label = decision === 'approve' ? 'Approved' : 'Rework';
     const emp = core.employees.find((e) => row.employeeIds.includes(e.id) || similarName(e.name, row.empName));
+    if (decision === 'approve' && pay === null && !/^monthly salary$/i.test(emp?.payModel || ''))
+      return { ok: false, message: 'Enter the price for this work before approving (0 if there is no extra pay).' };
     const v: Record<string, unknown> = { [C.wl.status]: { label } };
     if (decision === 'approve') {
       if (pay !== null) v[C.wl.pay] = String(pay);

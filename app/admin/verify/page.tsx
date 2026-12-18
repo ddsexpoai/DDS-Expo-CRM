@@ -10,11 +10,14 @@ import { fmtDate, minutesBetween } from '@/lib/util';
 
 export const dynamic = 'force-dynamic';
 
-async function filesFor(ids: string[]): Promise<Record<string, { name: string; url: string }[]>> {
+const VIDEO = ['mp4', 'webm', 'mov', 'm4v'];
+const PREVIEW = ['jpg', 'jpeg', 'png', 'gif', 'webp', ...VIDEO];
+
+async function filesFor(ids: string[]): Promise<Record<string, { name: string; url: string; ext: string }[]>> {
   if (!ids.length || isMock()) return {};
   try {
-    const d = await gql<any>(`query { items(ids: [${ids.slice(0, 100).join(',')}]) { id assets { name public_url } } }`);
-    return Object.fromEntries(d.items.map((it: any) => [String(it.id), (it.assets || []).map((a: any) => ({ name: a.name, url: a.public_url }))]));
+    const d = await gql<any>(`query { items(ids: [${ids.slice(0, 100).join(',')}]) { id assets { name public_url file_extension } } }`);
+    return Object.fromEntries(d.items.map((it: any) => [String(it.id), (it.assets || []).map((a: any) => ({ name: a.name, url: a.public_url, ext: String(a.file_extension || '').replace('.', '').toLowerCase() }))]));
   } catch {
     return {};
   }
@@ -86,6 +89,22 @@ export default async function VerifyPage() {
 
                 {extra.length > 0 && <p className="mt-2.5 font-mono text-xs text-[#54709e]">{extra.join(' · ')}</p>}
 
+                {(files[r.id] || []).some((f) => PREVIEW.includes(f.ext)) && (
+                  <div className="mt-3 grid gap-2 sm:grid-cols-2">
+                    {(files[r.id] || []).filter((f) => PREVIEW.includes(f.ext)).map((f) => (
+                      <a key={f.url} href={f.url} target="_blank" rel="noreferrer" className="block overflow-hidden rounded-lg border border-[#dce8fa] bg-[#f7faff] hover:border-brand-400">
+                        {VIDEO.includes(f.ext) ? (
+                          <video src={f.url} controls preload="metadata" className="max-h-72 w-full bg-black" />
+                        ) : (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img src={f.url} alt={f.name} className="max-h-72 w-full object-contain" />
+                        )}
+                        <span className="block truncate px-2.5 py-1.5 text-[11px] text-[#4b648f]">{f.name}</span>
+                      </a>
+                    ))}
+                  </div>
+                )}
+
                 <div className="mt-3 flex flex-wrap items-center gap-3 text-sm">
                   {r.link && (
                     <a className="inline-flex items-center gap-1 link" href={r.link} target="_blank" rel="noreferrer">
@@ -93,12 +112,13 @@ export default async function VerifyPage() {
                       <ExternalLink className="h-3.5 w-3.5" />
                     </a>
                   )}
-                  {(files[r.id] || []).map((f) => (
+                  {(files[r.id] || []).filter((f) => !PREVIEW.includes(f.ext)).map((f) => (
                     <a key={f.url} className="inline-flex items-center gap-1 link" href={f.url} target="_blank" rel="noreferrer">
                       <FileText className="h-3.5 w-3.5" />
                       <span>{f.name}</span>
                     </a>
                   ))}
+                  <a className="ml-auto text-xs link" href={`/admin/item/worklog/${r.id}`}>Edit entry</a>
                   {r.hasFile && !files[r.id]?.length && (
                     <a
                       className="inline-flex items-center gap-1 link"

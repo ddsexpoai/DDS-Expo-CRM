@@ -10,6 +10,7 @@ export type Deliverable = {
   dayNo: number | null;
   submittedIds: string[];
   posted: string;
+  notes: string;
 };
 
 export type Project = {
@@ -28,6 +29,7 @@ export type Project = {
   teamIds: string[];
   scope: string;
   liveLink: string;
+  vault: string;
   projectType: string;
   migrated: boolean;
   createdAt: string;
@@ -48,6 +50,8 @@ export type Client = {
   groupId: string;
   projectIds: string[];
   createdAt: string;
+  priority: string;
+  notes: string;
 };
 
 export type Employee = {
@@ -62,9 +66,10 @@ export type Employee = {
   phone: string;
   email: string;
   pinHash: string;
+  rate: string;
 };
 
-export type CatalogItem = { name: string; code: string; day: number; workType: string };
+export type CatalogItem = { id: string; name: string; code: string; day: number; workType: string };
 export type Product = {
   id: string;
   name: string;
@@ -135,6 +140,10 @@ export type Lead = {
   date: string;
   status: string;
   followUp: string;
+  email: string;
+  handledBy: string;
+  requirement: string;
+  notes: string;
 };
 
 export type AiTask = {
@@ -170,8 +179,20 @@ export type AiModule = {
   tasks: AiTask[];
 };
 
+export type Reminder = {
+  id: string;
+  name: string;
+  due: string;
+  time: string;
+  status: string;
+  priority: string;
+  projectIds: string[];
+  clientIds: string[];
+  notes: string;
+};
+
 export type Core = { clients: Client[]; employees: Employee[]; products: Product[] };
-export type Extra = { payments: Payment[]; leads: Lead[]; ai: AiModule[] };
+export type Extra = { payments: Payment[]; leads: Lead[]; ai: AiModule[]; reminders: Reminder[]; leadGroups: { id: string; title: string }[] };
 export type WorkLog = { rows: WorkRow[]; groups: { id: string; title: string }[] };
 
 export type Snapshot = {
